@@ -1,4 +1,4 @@
-"""Squad Patch Builder 1.0 | Select a saved mod Texture2D and execute this file in Unreal."""
+"""Squad Patch Builder 2.2 | Select a saved mod Texture2D and execute this file in Unreal."""
 import json
 from pathlib import Path
 import re
@@ -46,7 +46,7 @@ def check_editor():
     return editor.get_editor_world(), parent
 
 
-def plan(source, parent):
+def plan(source, parent, suffix=''):
     require(isinstance(source, ue.Texture2D), "Select a Texture2D in the Content Browser.")
     key = package(source)
     require(not ASSETS.get_metadata_tag(source, TAG), "Select original artwork, not an atlas.")
@@ -67,6 +67,8 @@ def plan(source, parent):
     folder, name = key.rsplit("/", 1)
     stem = name.removeprefix("T_")
     require(re.fullmatch(r"[A-Za-z0-9_]+", stem), "Use letters, digits and underscores.")
+    require(re.fullmatch(r"[A-Za-z0-9_]*", suffix), "Invalid target suffix.")
+    stem += suffix
     paths = (folder + "/T_" + stem + "_ClanUV", folder + "/MI_" + stem + "_Patch")
     dirty = {p.get_name() for p in ue.EditorLoadingAndSavingUtils.get_dirty_content_packages()}
     require(not dirty.intersection((key, *paths)), "Save pending edits first for " + key)
@@ -110,7 +112,7 @@ def bake(world, source, rows, atlas):
         RENDER.release_render_target2d(rt)
 
 
-def generate(world, parent, job, rows):
+def generate(world, parent, job, rows, metadata=None):
     source, paths, (atlas, instance) = job
     tools = ue.AssetToolsHelpers.get_asset_tools()
 
@@ -122,6 +124,8 @@ def generate(world, parent, job, rows):
         return obj
 
     def save(asset):
+        for key, value in (metadata or {}).items():
+            ASSETS.set_metadata_tag(asset, key, value)
         require(ASSETS.save_loaded_asset(asset, False), "Failed to save " + package(asset))
 
     if not atlas:
@@ -164,12 +168,13 @@ def build(sources, settings=None, *, rebuild=False, interactive=False, dry_run=F
     return [generate(world, parent, job, rows) for job in jobs]
 
 
-def verify(sources):
+def verify(sources, *, parent_override=None, suffix=""):
     """Read-only check of previously generated pairs. Does not check the soldier mesh."""
     _, parent = check_editor()
+    parent = parent_override or parent
     verified = []
     for source in sources:
-        _, paths, (atlas, instance) = plan(source, parent)
+        _, paths, (atlas, instance) = plan(source, parent, suffix)
         require(atlas and instance, "Missing output for " + package(source))
         require(atlas.blueprint_get_size_x() == atlas.blueprint_get_size_y() == SIZE
                 and atlas.get_editor_property("srgb"), "Check dimensions and sRGB on " + paths[0])
@@ -179,23 +184,3 @@ def verify(sources):
         ue.log(PREFIX + "Verified " + paths[1])
     require(verified, "Select original logo textures first.")
     return verified
-
-
-def main():
-    try:
-        config = Path(__file__).with_name("patch.json") if "__file__" in globals() else None
-        settings = json.loads(config.read_text(encoding="utf-8-sig")) if config and config.exists() else {}
-        result = build(ue.EditorUtilityLibrary.get_selected_assets(), settings, interactive=True)
-        if result:
-            ASSETS.sync_browser_to_objects([package(obj) for obj in result])
-            ue.EditorDialog.show_message("Squad Patch Builder", "Saved and selected " +
-                str(len(result)) + " patch material(s). Check the sleeve on your soldier.",
-                ue.AppMsgType.OK)
-    except Exception as error:
-        ue.EditorDialog.show_message("Squad Patch Builder", str(error) +
-            "\nSee the Output Log for details. Earlier saves may have succeeded.", ue.AppMsgType.OK)
-        raise
-
-
-if __name__ == "__main__":
-    main()

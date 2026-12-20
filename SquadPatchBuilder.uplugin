@@ -1,9 +1,9 @@
 {
     "FileVersion": 3,
-    "Version": 210,
-    "VersionName": "2.1.0",
+    "Version": 220,
+    "VersionName": "2.2.0",
     "FriendlyName": "Squad Patch Builder",
-    "Description": "Editor tools to build, fit and verify US sleeve patches from saved mod textures.",
+    "Description": "Editor tools to build, fit and verify sleeve patches on compatible Squad soldier Blueprints.",
     "Category": "Editor",
     "EnabledByDefault": true,
     "CanContainContent": true,

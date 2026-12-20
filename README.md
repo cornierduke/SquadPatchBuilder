@@ -1,105 +1,114 @@
 # Squad Patch Builder
 
-Turn a transparent logo into a custom shoulder patch in the **Squad SDK**. Select a texture in your mod, choose **Tools → Quick Build Patch**, and inspect the result on a US Rifleman.
+Turn a transparent logo into a shoulder patch for a soldier in the **Squad SDK**. Pick a Blueprint, adjust the fit, and the plugin creates the texture, material and a patched child Blueprint in your mod. The original soldier stays untouched.
 
-**Version 2.1.0** · Windows 64-bit · Tested with Squad SDK 10.7 / Unreal Engine 5.7.4
+[Download the latest release](https://github.com/cornierduke/SquadPatchBuilder/releases/latest) · [What's changed](https://github.com/cornierduke/SquadPatchBuilder/releases) · [Report a problem](https://github.com/cornierduke/SquadPatchBuilder/issues)
 
-## Why this tool exists
+## What's new in 2.2
 
-The US Rifleman's sleeve samples a patch across the top and bottom edges of a texture. Assigning a square logo directly can split the design on the model. A working patch also needs the right material parameter, the soldier's default patch material, and the matching mesh slot.
+You can now pick a **stock or community soldier Blueprint**. The builder finds the patch slot on the mesh, even when the uniform uses a material instance or puts the patch in a different slot.
 
-Squad Patch Builder handles those steps together. It draws the logo across the texture boundary, creates a material instance using Squad's native patch material, and optionally sets both material references on a new soldier Blueprint. You can resize the design later without repeating the setup.
+Each soldier gets a separate fit for the same logo. If the patch looks right on your US Army Rifleman but catches the cuff on your Marine, you can shrink the Marine's patch without touching the Army version.
 
-The editor scripts run on the modder's machine. Players only need the finished mod. The repository contains no Squad assets, logos, or compiled game files.
+## Install or update
 
-## Install
+Tested on Windows with Squad SDK 10.7 and Unreal Engine 5.7.4.
 
-1. Close the editor. Download the plugin ZIP from [Releases](https://github.com/cornierduke/SquadPatchBuilder/releases) or use **Code → Download ZIP**.
-2. Extract the folder containing `SquadPatchBuilder.uplugin` into the SDK's `Squad/Plugins` directory. Name that folder **SquadPatchBuilder**. If you downloaded GitHub's source ZIP, remove the branch or version suffix from the folder name.
-3. Check the final path. It should end in `Squad/Plugins/SquadPatchBuilder/SquadPatchBuilder.uplugin`. The plugin sits beside the **Mods** folder.
-4. Launch the SDK using `LaunchModSDK.bat`. Look under **Tools → Patch Builder** in the main editor window. The commands also register in the Texture2D context menu.
+1. Close the SDK and download **SquadPatchBuilder-v2.2.0.zip** from the [v2.2.0 release](https://github.com/cornierduke/SquadPatchBuilder/releases/tag/v2.2.0).
+2. Extract the **SquadPatchBuilder** folder into `Squad/Plugins`, alongside `Mods`. If you're upgrading, replace the old plugin folder. Leave the generated assets in your mod where they are.
+3. Check that the descriptor is at `Squad/Plugins/SquadPatchBuilder/SquadPatchBuilder.uplugin`. If you used GitHub's source archive, rename the extracted folder to remove the branch or version suffix.
+4. Start the SDK with `LaunchModSDK.bat`. The commands appear in the main editor's **Tools** menu under **Patch Builder**.
 
-The plugin uses Unreal's **Python Editor Script Plugin** and **Editor Scripting Utilities**. Both are declared in the plugin descriptor. No separate Python installation, pip packages, or C++ compilation are needed. Startup registers the menus without creating or rebuilding any assets.
+The plugin uses Unreal's Python Editor Script Plugin and Editor Scripting Utilities. You don't need to install Python separately or run a script each time the editor starts. If you added a startup entry for the old 2.0 installer, remove it to avoid loading both versions.
 
-## Build your first patch
+## Make your first patch
 
-1. Prepare a square PNG with a transparent background. A 1024 × 1024 image is a good starting point. Pad rectangular artwork instead of stretching it.
-2. Import it into your own mod under `Squad/Plugins/Mods`. For example, save `T_Fox` in `/MyMod/Patches`. Use an sRGB Texture2D with alpha preserved and virtual texture streaming off.
-3. Wait for texture compilation to finish. Stop Play or Simulate and select the saved texture in the Content Browser.
-4. Choose **Tools → Build or Adjust Patch...**. For a first test, leave diameter at **472**, both offsets at **0**, and both checkboxes enabled. Click **OK** to save.
-5. In the generated Blueprint editor, open **Viewport** and inspect the right shoulder below the flag. If prompted, choose **Open Full Blueprint Editor**. Check the border against the flag and rolled cuff from multiple angles.
+1. **Import your logo.** Start with a square transparent PNG. A 1024 × 1024 image works well. Pad rectangular artwork with transparency to keep its proportions.
+2. **Save the texture in your mod.** For example, import `T_Fox` into `/MyMod/Patches`. Use an sRGB Texture2D with alpha preserved and virtual texture streaming off. Wait for compilation to finish and stop Play or Simulate.
+3. **Choose a soldier.** Select the texture in the Content Browser and click **Tools → Choose Soldier and Build...**. Pick a Blueprint in **Target Blueprint** and click **OK**. If you're trying this for the first time, search for `BP_Soldier_USA_Rifleman1`.
+4. **Check the fit settings.** The next window shows the soldier, slot number and material in its title. Try a diameter of **472** and both offsets at **0**. Leave both checkboxes enabled. Click **OK** to save or **Cancel** to back out.
+5. **Look at the sleeve.** Open the Blueprint's **Viewport** tab. If Unreal opens a compact view, choose **Open Full Blueprint Editor**. On the US Rifleman, look below the flag on the right shoulder. Check the edges of the patch from the front and from below.
 
-### Commands
+**Trying a second uniform?** Select the original logo again and repeat step 3 with a different soldier. To revisit an earlier fit, select one of its generated assets and choose **Tools → Build or Adjust Patch...**.
 
-| Command | What happens |
-| --- | --- |
-| **Build or Adjust Patch...** | Opens the settings dialog. OK writes the assets. Cancel leaves them unchanged. |
-| **Quick Build Patch** | Saves immediately using the last settings for that logo, or the defaults on first use. |
-| **Verify Patch** | Checks the generated atlas, material and applicable soldier bindings without saving. |
+## Which command should I use?
 
-Select one logo at a time. You can also select a generated asset through the Tools menu. The builder uses its metadata to locate the original artwork.
-
-### Files generated beside the source
-
-| Example asset | Purpose |
-| --- | --- |
-| `T_Fox_ClanUV` | 1024 × 1024 texture laid out for the sleeve. The split thumbnail is intentional. |
-| `MI_Fox_Patch` | Instance of `M_Master_Patch` with `ClanTexture` set to the generated texture. It inherits `SupporterTexture`. |
-| `BP_Fox_PatchRifleman` | Optional child of `BP_Soldier_USA_Rifleman1` with both the default and mesh patch materials assigned. |
-
-The builder identifies the patch slot from the parent mesh's material. It checks for exactly one matching slot before generating the soldier. It leaves the stock Blueprint and source artwork intact.
-
-## Adjust the fit
-
-| Setting | Default | How to use it |
+| I want to… | Select | Choose under Tools |
 | --- | --- | --- |
-| Diameter | 472 px | Sets the size of the artwork square, including transparent margins. Try 400 for a smaller patch with the same center. |
-| Horizontal offset | 0 px | Shifts the artwork across the texture. The artwork must stay inside the horizontal bounds. |
-| Vertical offset | 0 px | Moves the design along the wrapped axis. |
-| Create or update US Rifleman | On | Turn off to build only the texture and material. Existing soldiers using that material still reflect changes. |
-| Open preview after saving | On | Opens the generated Blueprint, or the material when soldier creation is off. Turn off to select the result in the Content Browser. |
+| Check a soldier before importing a logo | One soldier Blueprint | **Check Soldier Compatibility** |
+| Pick a new target | A logo texture | **Choose Soldier and Build...** |
+| Move or resize an existing patch | A generated asset or the logo and soldier together | **Build or Adjust Patch...** |
+| Rebuild after reimporting artwork | A generated asset or the logo and soldier together | **Quick Build Patch** |
+| Check saved material and soldier assignments | A generated asset | **Verify Patch** |
 
-Settings are stored on each generated material. To change the artwork, reimport the original texture, save it, then run **Quick Build Patch**. The same asset paths keep existing references working.
+**Quick Build saves immediately.** With only a logo selected, it uses the last soldier you built for that logo on this machine. A new logo defaults to the US Army Rifleman. If you're unsure which soldier is active, use **Choose Soldier and Build...** first.
 
-## Use the patch in a playable mod
+## How the fit works
 
-The generated soldier is a starting point. Reference it from a role used by your faction setup and layer. For another soldier, inspect its sleeve UVs and material slots before assigning the generated material. Other factions and uniform variants may need different offsets or a different layout.
+The US Rifleman's sleeve wraps across the top and bottom edges of the texture. That's why the generated thumbnail can show two pieces of the logo. They meet on the sleeve. Judge the result on the model.
 
-This tool does not create roles, configure factions, assign patches by player ID, grant inventory items, or change vanilla servers. It does not cook or publish mods. Keep this editor plugin outside your Workshop payload.
+| Control | What it does |
+| --- | --- |
+| Diameter | Changes the size of the whole artwork square, including transparent margins. Try **400** for a smaller patch with the same center. |
+| Horizontal and vertical offsets | Move the logo in texture pixels. Start at zero and change one axis at a time. The vertical axis wraps. |
+| Create or update soldier child | Applies the patch to a child of the chosen Blueprint. Turn this off for texture and material only. Existing soldiers using that material will still see changes. |
+| Open preview after saving | Opens the generated soldier, or the material if you skipped the soldier. Turn it off to select the output in the Content Browser instead. |
 
-Before shipping, test a possessed pawn, respawns, spectator views, multiple distances and a second client. Check accounts with and without cosmetics. Runtime cosmetic overrides and multiplayer visibility have not been verified.
+## Will my custom soldier work?
+
+Select its Blueprint and run **Tools → Check Soldier Compatibility**. This check doesn't write any assets. The picker accepts Blueprints from any faction or mod. The builder looks for three things before it writes a patch.
+
+- The Blueprint inherits from `SQSoldier`.
+- Its third-person mesh has a skeletal mesh assigned.
+- Exactly one material slot uses `M_Master_Patch` or a material instance derived from it.
+
+The builder follows material parents and checks Blueprint overrides. It doesn't rely on slot names or a fixed index. In testing, the US Army Rifleman used slot 4, the Marine used slot 3, and the Insurgent used a material instance in slot 5.
+
+If you're bringing your own mesh, give it a UV-mapped patch section and assign the native patch material to that section. The plugin can't add geometry or unwrap the mesh. If it finds multiple matching slots, it stops so you can resolve the ambiguity. A successful check confirms the material setup. You still need to inspect the artwork on the uniform.
+
+Choosing a Blueprint from another mod introduces a dependency on that mod. Make sure it's available wherever you plan to use the soldier.
+
+## What gets saved?
+
+For a logo called `T_Fox` and the default US Rifleman, the builder keeps the original 2.1 names so existing references still work.
+
+| Asset | Purpose |
+| --- | --- |
+| `T_Fox_ClanUV` | The 1024 × 1024 sleeve texture. |
+| `MI_Fox_Patch` | A material instance that overrides `ClanTexture` and inherits the other settings from the selected patch material. |
+| `BP_Fox_PatchRifleman` | An optional soldier child with both the base patch material and mesh slot assigned. |
+
+Other soldiers get their own names with a short identifier derived from the Blueprint path. Their child Blueprints end in `_PatchSoldier`. Fit settings live on each generated material. The last target for each logo is remembered locally under `Saved/SquadPatchBuilder`.
+
+Reimport the original artwork and rebuild each target you want to update. Avoid moving or renaming source and generated assets independently. The builder checks ownership before overwriting outputs, but it saves files individually. Keep backups or use source control.
+
+## Taking it into a match
+
+Reference the generated soldier from a role used by your faction setup and layer. Cook and test the mod as usual. Players only need the finished mod. Keep this editor plugin out of your Workshop payload.
+
+The builder doesn't assign patches by player ID, grant inventory items or change vanilla servers. Test respawns, different distances, spectator views and a second client before shipping. Multiplayer visibility and account cosmetic overrides haven't been verified.
 
 ## Troubleshooting
 
-| Symptom | What to check |
+| Problem | What to check |
 | --- | --- |
-| Missing commands | Check the install path for a double folder, confirm the plugin is enabled under **Edit → Plugins**, restart and search Output Log for `[Patch Builder]`. A successful start logs `2.1.0 startup registration complete`. |
-| Input rejected | Select one saved square Texture2D in your mod. Check sRGB, alpha and virtual texture settings. Save pending edits first. |
-| Protected asset or name collision | Use a distinct source name. `Fox` and `T_Fox` generate the same output names. Avoid moving or renaming the source independently of its outputs. |
-| Split thumbnail or clipped sleeve | Inspect the actual sleeve. If the border clips on the mesh, reduce diameter or adjust offsets. |
-| Black box or blurry logo | Check PNG transparency, source resolution and texture compilation. Rebuild after streaming finishes. |
-| Save or compile failure | Check Output Log and source control. Assets save individually, so earlier writes may have succeeded. Resolve pending edits before retrying. |
+| No Patch Builder commands | Check the folder layout and **Edit → Plugins**. Restart and search Output Log for `[Patch Builder] 2.2.0 startup registration complete`. |
+| Texture rejected | Save one square Texture2D inside your mod. Check sRGB, alpha and virtual texture settings. |
+| Protected asset or name collision | Use a distinct source name. `Fox` and `T_Fox` produce the same base name. |
+| Wrong soldier or missing target | Use **Choose Soldier and Build...** to pick the intended Blueprint again. |
+| Patch clips or looks stretched | Reduce the diameter, adjust the offsets and inspect the mesh UVs. |
+| Build stopped partway through | Check Output Log, pending edits and source control. Earlier saves may have succeeded. |
 
-Back up your mod or use version control. The builder checks ownership metadata before overwriting outputs. Generated material and soldier patch settings can be replaced on a rebuild.
+To uninstall, close the editor and move the plugin folder outside `Squad/Plugins`. Your generated assets remain in your mod.
 
-## Upgrade or remove
+If you [open an issue](https://github.com/cornierduke/SquadPatchBuilder/issues), include the SDK version, soldier Blueprint name, steps to reproduce and relevant Patch Builder log lines. Remove private paths, identifiers and credentials first.
 
-Close the SDK and replace the plugin folder to update. If you previously added a startup entry for the v2.0 installer, remove that entry. Version 2.1 registers itself on launch. It can reuse matching builder-owned assets. Legacy `patch.json` settings are not imported.
+## Testing and source
 
-To uninstall, close the SDK and move the plugin folder outside `Squad/Plugins`. Generated assets stay in your mod.
+We built patches for the US Army, USMC and Insurgent Riflemen and a custom soldier child. We resized the Marine's patch, checked that the other outputs stayed unchanged, and verified all four builds after restarting the SDK. A non-soldier Blueprint was rejected before any assets were written.
 
-## Development and testing
-
-- `Content/Python/init_unreal.py` registers editor commands on startup.
-- `Content/Python/spb_editor.py` handles the settings dialog, selection, per-logo settings and Blueprint generation.
-- `Content/Python/spb_core.py` validates inputs, draws the texture, builds the material and verifies the result.
-
-Tested in the Windows Squad SDK with the US Rifleman. Checks covered fresh startup, generating and rebuilding a patch, changing diameter from 472 to 400, retaining settings and verifying both soldier bindings. For a quick regression test, repeat those steps with a disposable logo, restart the SDK, then run **Verify Patch**.
-
-When [reporting an issue](https://github.com/cornierduke/SquadPatchBuilder/issues), include the SDK version, source texture settings, reproduction steps and relevant Patch Builder log lines. Remove account identifiers, private paths and credentials before posting.
-
-Squad Patch Builder is an independent community tool. It is not affiliated with or endorsed by Offworld Industries.
+The editor scripts live in `Content/Python`. Startup runs `init_unreal.py`, the picker and soldier checks live in `spb_editor.py`, and `spb_core.py` builds and verifies the texture and material.
 
 ## License
 
-Squad Patch Builder is available under the [MIT License](LICENSE). This license covers the plugin code and documentation. Squad SDK assets and artwork you import remain subject to their own licenses.
+The plugin code and documentation are available under the [MIT License](LICENSE). Squad SDK assets and imported artwork remain subject to their own licenses. This independent community project is unaffiliated with Offworld Industries.
