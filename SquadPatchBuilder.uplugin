@@ -1,0 +1,31 @@
+{
+    "FileVersion": 3,
+    "Version": 210,
+    "VersionName": "2.1.0",
+    "FriendlyName": "Squad Patch Builder",
+    "Description": "Editor tools to build, fit and verify US sleeve patches from saved mod textures.",
+    "Category": "Editor",
+    "EnabledByDefault": true,
+    "CanContainContent": true,
+    "IsBetaVersion": false,
+    "Installed": false,
+    "SupportedTargetPlatforms": [
+        "Win64"
+    ],
+    "Plugins": [
+        {
+            "Name": "PythonScriptPlugin",
+            "Enabled": true,
+            "TargetAllowList": [
+                "Editor"
+            ]
+        },
+        {
+            "Name": "EditorScriptingUtilities",
+            "Enabled": true,
+            "TargetAllowList": [
+                "Editor"
+            ]
+        }
+    ]
+}
