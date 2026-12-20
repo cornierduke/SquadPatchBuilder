@@ -99,3 +99,7 @@ Tested in the Windows Squad SDK with the US Rifleman. Checks covered fresh start
 When [reporting an issue](https://github.com/cornierduke/SquadPatchBuilder/issues), include the SDK version, source texture settings, reproduction steps and relevant Patch Builder log lines. Remove account identifiers, private paths and credentials before posting.
 
 Squad Patch Builder is an independent community tool. It is not affiliated with or endorsed by Offworld Industries.
+
+## License
+
+Squad Patch Builder is available under the [MIT License](LICENSE). This license covers the plugin code and documentation. Squad SDK assets and artwork you import remain subject to their own licenses.
