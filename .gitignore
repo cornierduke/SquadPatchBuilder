@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.uasset
+*.umap
+*.log
+*.zip
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
